@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JACKAL • SECURE CHAT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0c0f;
+            color: #00ff9d;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: #0f1217;
+            border: 2px solid #00ff9d;
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.2);
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00ff9d;
+            font-size: 24px;
+            letter-spacing: 2px;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 10px;
+            background: rgba(0, 255, 157, 0.05);
+            border: 1px solid #333;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff9d;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .room-info {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 189, 46, 0.1);
+            border: 1px solid #ffbd2e;
+            text-align: center;
+        }
+        
+        .room-id {
+            color: #ffbd2e;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .room-label {
+            color: #666;
+            font-size: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        
+        .input-group input {
+            width: 100%;
+            background: #1a1d24;
+            border: 1px solid #333;
+            padding: 12px 15px;
+            color: #00ff9d;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #00ff9d;
+        }
+        
+        .btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid #00ff9d;
+            color: #00ff9d;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: rgba(0, 255, 157, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+        }
+        
+        .generate-link {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px dashed #333;
+        }
+        
+        .link-box {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+        
+        .link-box input {
+            flex: 1;
+            background: #1a1d24;
+            border: 1px solid #333;
+            color: #00ff9d;
+            padding: 10px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #00ff9d;
+            color: #00ff9d;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        
+        .security-notice {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-box">
+            <h2>⚡ JACKAL ⚡</h2>
+            
+            <div class="status">
+                <span class="dot"></span>
+                <span>PRIVATE ROOM ACCESS</span>
+            </div>
+
+            <div class="room-info" id="roomInfo" style="display:none;">
+                <div class="room-id" id="displayRoom">PRIVATE ROOM</div>
+                <div class="room-label">INVITATION LINK ACTIVE</div>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>YOUR CODE NAME</label>
+                    <input type="text" id="username" required placeholder="Enter your callsign">
+                </div>
+
+                <div class="input-group">
+                    <label>YOUR ACCESS CODE</label>
+                    <input type="password" id="password" required placeholder="Create your password">
+                </div>
+
+                <input type="hidden" id="roomId" value="">
+                <input type="hidden" id="roomPassword" value="">
+
+                <button type="submit" class="btn">ENTER SECURE ROOM</button>
+            </form>
+
+            <div class="generate-link">
+                <div style="color: #00ff9d; font-size: 12px; margin-bottom: 10px;">🔗 GENERATE INVITE LINK</div>
+                
+                <div class="input-group">
+                    <label>ROOM NAME</label>
+                    <input type="text" id="newRoomName" placeholder="e.g., BLACK-SITE">
+                </div>
+                
+                <div class="input-group">
+                    <label>ROOM PASSWORD</label>
+                    <input type="password" id="newRoomPass" placeholder="Set room password">
+                </div>
+                
+                <button type="button" class="btn" onclick="generateInviteLink()" style="margin-top: 0;">CREATE INVITE LINK</button>
+                
+                <div class="link-box" id="linkBox" style="display: none; margin-top: 15px;">
+                    <input type="text" id="inviteLink" readonly value="">
+                    <button class="copy-btn" onclick="copyInviteLink()">COPY</button>
+                </div>
+            </div>
+
+            <div class="security-notice">
+                PRIVATE ACCESS • INVITATION ONLY
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-join from URL parameters
+        function getUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const room = urlParams.get('room');
+            const key = urlParams.get('key');
+            
+            if (room && key) {
+                document.getElementById('roomId').value = room;
+                document.getElementById('roomPassword').value = key;
+                document.getElementById('displayRoom').textContent = 'ROOM: ' + room;
+                document.getElementById('roomInfo').style.display = 'block';
+                document.getElementById('newRoomName').value = room;
+                document.getElementById('newRoomPass').value = key;
+                
+                const baseUrl = window.location.origin + window.location.pathname;
+                const inviteLink = baseUrl + '?room=' + encodeURIComponent(room) + '&key=' + encodeURIComponent(key);
+                document.getElementById('inviteLink').value = inviteLink;
+                document.getElementById('linkBox').style.display = 'flex';
+            } else {
+                document.getElementById('roomInfo').style.display = 'none';
+            }
+        }
+
+        function generateInviteLink() {
+            const roomName = document.getElementById('newRoomName').value.trim();
+            const roomPass = document.getElementById('newRoomPass').value.trim();
+            
+            if (!roomName || !roomPass) {
+                alert('Enter both room name and password');
+                return;
+            }
+            
+            const baseUrl = window.location.origin + window.location.pathname;
+            const inviteLink = baseUrl + '?room=' + encodeURIComponent(roomName) + '&key=' + encodeURIComponent(roomPass);
+            
+            sessionStorage.setItem('createdRoom', roomName);
+            sessionStorage.setItem('createdRoomPass', roomPass);
+            
+            document.getElementById('inviteLink').value = inviteLink;
+            document.getElementById('linkBox').style.display = 'flex';
+        }
+
+        function copyInviteLink() {
+            const link = document.getElementById('inviteLink');
+            link.select();
+            document.execCommand('copy');
+            const btn = event.target;
+            btn.textContent = '✓ COPIED!';
+            setTimeout(() => {
+                btn.textContent = 'COPY';
+            }, 2000);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            let roomId = document.getElementById('roomId').value;
+            let roomPassword = document.getElementById('roomPassword').value;
+            
+            if (!roomId && !roomPassword) {
+                roomId = sessionStorage.getItem('createdRoom');
+                roomPassword = sessionStorage.getItem('createdRoomPass');
+            }
+            
+            if (!roomId || !roomPassword) {
+                alert('❌ No room specified. Create an invite link first or use an invitation link.');
+                return;
+            }
+            
+            if (username && password) {
+                sessionStorage.setItem('username', username);
+                sessionStorage.setItem('userPassword', password);
+                sessionStorage.setItem('roomId', roomId);
+                sessionStorage.setItem('roomPassword', roomPassword);
+                sessionStorage.removeItem('createdRoom');
+                sessionStorage.removeItem('createdRoomPass');
+                
+                window.location.href = 'chat.html';
+            } else {
+                alert('Enter your name and password');
+            }
+        });
+
+        getUrlParams();
+    </script>
+</body>
+</html>

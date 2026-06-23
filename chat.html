@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JACKAL • SECURE CHAT</title>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0c0f;
+            color: #00ff9d;
+            height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #0a0c0f;
+            border-right: 2px solid #00ff9d;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            padding: 20px;
+            border-bottom: 1px solid #00ff9d;
+        }
+        
+        .username {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ff9d;
+        }
+        
+        .userpass {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .room-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 255, 157, 0.05);
+            border: 1px solid #333;
+        }
+        
+        .room-name {
+            color: #ffbd2e;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .room-pass {
+            color: #666;
+            font-size: 10px;
+            margin-top: 5px;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+        
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff9d;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .online-users {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            flex: 1;
+        }
+        
+        .online-title {
+            color: #666;
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+        
+        .user-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .user-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-item.active {
+            border-color: #00ff9d;
+        }
+        
+        .user-dot {
+            width: 6px;
+            height: 6px;
+            background: #00ff9d;
+            border-radius: 50%;
+        }
+        
+        .user-name {
+            color: white;
+            font-size: 12px;
+        }
+        
+        .badge {
+            padding: 20px;
+            border-top: 1px solid #333;
+            font-size: 11px;
+            color: #ff5f56;
+        }
+        
+        .timer {
+            color: #00ff9d;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .delete-section {
+            padding: 15px 20px;
+        }
+        
+        .delete-btn {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid #ff5f56;
+            color: #ff5f56;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 95, 86, 0.1);
+        }
+        
+        .logout {
+            margin: 20px;
+            padding: 12px;
+            background: transparent;
+            border: 1px solid #ff5f56;
+            color: #ff5f56;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .logout:hover {
+            background: rgba(255, 95, 86, 0.1);
+        }
+        
+        .chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0f1217;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .channel {
+            color: #00ff9d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .encrypt {
+            color: #666;
+            font-size: 11px;
+        }
+        
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px;
+            border: 1px solid #333;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .my-message {
+            align-self: flex-end;
+            background: rgba(0, 255, 157, 0.1);
+            border-color: #00ff9d;
+        }
+        
+        .their-message {
+            align-self: flex-start;
+            background: #1a1d24;
+        }
+        
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+        
+        .sender {
+            color: #00ff9d;
+            font-weight: bold;
+        }
+        
+        .time {
+            color: #666;
+        }
+        
+        .text {
+            color: white;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+        
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #333;
+        }
+        
+        .input-box {
+            display: flex;
+            gap: 10px;
+            background: #1a1d24;
+            border: 1px solid #333;
+            padding: 5px;
+        }
+        
+        .input-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #00ff9d;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            font-size: 14px;
+        }
+        
+        .input-box input:focus {
+            outline: none;
+        }
+        
+        .send {
+            background: transparent;
+            border: 1px solid #00ff9d;
+            color: #00ff9d;
+            padding: 10px 25px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .send:hover {
+            background: rgba(0, 255, 157, 0.1);
+        }
+        
+        .counter {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="header">
+                <div class="username" id="displayName">Loading...</div>
+                <div class="userpass" id="displayUserPass">SECURE</div>
+                
+                <div class="room-info">
+                    <div class="room-name" id="roomName">ROOM: LOADING</div>
+                    <div class="room-pass" id="roomPass">PASS: LOADING</div>
+                </div>
+                
+                <div class="status">
+                    <span class="dot"></span>
+                    <span>SECURE CONNECTION</span>
+                </div>
+            </div>
+            
+            <div class="online-users">
+                <div class="online-title">👥 IN THIS ROOM</div>
+                <div class="user-list" id="userList">
+                    <div class="user-item active">
+                        <span class="user-dot"></span>
+                        <span class="user-name">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="delete-section">
+                <button class="delete-btn" onclick="deleteRoomHistory()">🗑️ DELETE ROOM HISTORY</button>
+            </div>
+            
+            <div class="badge">
+                <div>TOP SECRET // COMINT</div>
+                <div>AES-256 ENCRYPTION</div>
+                <div class="timer" id="timer">00:00</div>
+            </div>
+            
+            <button class="logout" onclick="logout()">LEAVE ROOM</button>
+        </div>
+        
+        <div class="chat">
+            <div class="chat-header">
+                <div class="channel" id="channelDisplay">SECURE CHANNEL</div>
+                <div class="encrypt" id="onlineCount">🔒 ENCRYPTED</div>
+            </div>
+            
+            <div class="messages" id="messages"></div>
+            
+            <div class="input-area">
+                <div class="input-box">
+                    <input type="text" id="messageInput" placeholder="TYPE MESSAGE..." autocomplete="off">
+                    <button class="send" onclick="sendMessage()">SEND</button>
+                </div>
+                <div class="counter">
+                    <span id="charCount">0/500</span>
+                    <span>AES-256-CBC</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== FIREBASE CONFIG ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyBHJp30VFxFDnx2w0ujtptT3a8Qvbrn4ag",
+            authDomain: "chesssh-e1e91.firebaseapp.com",
+            databaseURL: "https://chesssh-e1e91-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "chesssh-e1e91",
+            storageBucket: "chesssh-e1e91.firebasestorage.app",
+            messagingSenderId: "79851512129",
+            appId: "1:79851512129:web:b5cff080ef5738aa0201c0"
+        };
+        // ===================================
+
+        firebase.initializeApp(firebaseConfig);
+        console.log("✅ Firebase connected!");
+        
+        const database = firebase.database();
+        
+        const username = sessionStorage.getItem('username');
+        const userPassword = sessionStorage.getItem('userPassword');
+        const roomId = sessionStorage.getItem('roomId');
+        const roomPassword = sessionStorage.getItem('roomPassword');
+        const userId = username + '_' + Math.random().toString(36).substr(2, 4);
+        
+        if (!username || !userPassword || !roomId || !roomPassword) {
+            alert('No room access. Use an invitation link.');
+            window.location.href = 'index.html';
+        }
+        
+        // ===== MATCH ANDROID PATH =====
+        const messagesRef = database.ref('chat/' + roomId);
+        const usersRef = database.ref('chat_users/' + roomId);
+        // ==============================
+        
+        console.log("Room:", roomId);
+        console.log("User:", username);
+        
+        document.getElementById('displayName').textContent = username;
+        document.getElementById('displayUserPass').textContent = 'PASS: ' + '*'.repeat(userPassword.length);
+        document.getElementById('roomName').textContent = 'ROOM: ' + roomId;
+        document.getElementById('roomPass').textContent = 'ROOM PASS: ' + '*'.repeat(roomPassword.length);
+        document.getElementById('channelDisplay').textContent = 'SECURE CHANNEL: [' + roomId + ']';
+        
+        const userRef = usersRef.child(userId);
+        userRef.set({
+            username: username,
+            online: true,
+            joined: new Date().toISOString()
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            userRef.remove();
+        });
+        
+        usersRef.on('value', (snapshot) => {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            let userCount = 0;
+            snapshot.forEach((child) => {
+                const user = child.val();
+                if (user.online) {
+                    userCount++;
+                    const userDiv = document.createElement('div');
+                    userDiv.className = 'user-item active';
+                    userDiv.innerHTML = `
+                        <span class="user-dot"></span>
+                        <span class="user-name">${user.username}</span>
+                    `;
+                    userList.appendChild(userDiv);
+                }
+            });
+            document.getElementById('onlineCount').textContent = `🔒 ENCRYPTED • ${userCount} ONLINE`;
+        });
+        
+        let seconds = 0;
+        setInterval(() => {
+            seconds++;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('timer').textContent = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+        
+        messagesRef.on('child_added', (snapshot) => {
+            const message = snapshot.val();
+            if (message && message.text) {
+                addMessageToChat(message);
+            }
+        });
+        
+        messagesRef.once('value', (snapshot) => {
+            document.getElementById('messages').innerHTML = '';
+            snapshot.forEach((child) => {
+                const message = child.val();
+                if (message && message.text) {
+                    addMessageToChat(message);
+                }
+            });
+        });
+        
+        function addMessageToChat(message) {
+            const container = document.getElementById('messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${message.userId === userId ? 'my-message' : 'their-message'}`;
+            const time = new Date(message.timestamp).toLocaleTimeString();
+            msgDiv.innerHTML = `
+                <div class="msg-header">
+                    <span class="sender">${message.username || 'Unknown'}</span>
+                    <span class="time">${time}</span>
+                </div>
+                <div class="text">${escapeHtml(message.text)}</div>
+            `;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const messageText = input.value.trim();
+            if (!messageText) return;
+            
+            const newMessage = {
+                userId: userId,
+                username: username,
+                text: messageText,
+                timestamp: new Date().toISOString(),
+                roomId: roomId
+            };
+            
+            messagesRef.push(newMessage)
+                .then(() => {
+                    console.log("✅ Message sent!");
+                    input.value = '';
+                    document.getElementById('charCount').textContent = '0/500';
+                })
+                .catch((error) => {
+                    console.error("❌ Error:", error);
+                    alert("Failed to send. Check console (F12)");
+                });
+        }
+        
+        document.getElementById('messageInput').addEventListener('input', function(e) {
+            document.getElementById('charCount').textContent = e.target.value.length + '/500';
+        });
+        
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function deleteRoomHistory() {
+            if (confirm('⚠️ Delete ALL messages in this room?')) {
+                if (confirm('ARE YOU SURE? This cannot be undone!')) {
+                    messagesRef.remove()
+                        .then(() => {
+                            alert('✅ Room history deleted');
+                            document.getElementById('messages').innerHTML = '';
+                        })
+                        .catch((error) => {
+                            alert('Error: ' + error.message);
+                        });
+                }
+            }
+        }
+        
+        function logout() {
+            if (confirm('Leave this room?')) {
+                userRef.remove();
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
